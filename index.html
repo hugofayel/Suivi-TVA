@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Suivi TVA — CA3</title>
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TVA CA3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%234f46e5' width='192' height='192' rx='32'/%3E%3Ctext x='96' y='124' font-size='68' font-weight='800' fill='white' text-anchor='middle' font-family='sans-serif'%3ETVA%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --text-muted: #64748b;
+      --border: #e2e8f0; --primary: #4f46e5; --primary-hover: #4338ca; --primary-soft: #eef2ff;
+      --success: #059669; --success-soft: #ecfdf5; --danger: #e11d48; --danger-soft: #fff1f2;
+      --warning: #d97706; --warning-soft: #fffbeb; --info: #0284c7; --info-soft: #f0f9ff;
+      --radius: 14px; --radius-sm: 8px; --radius-xs: 6px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased; padding: 24px 16px 48px;
+    }
+    .app { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .app-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .month-nav {
+      display: flex; align-items: center; gap: 6px;
+      background: #fff; padding: 6px; border-radius: 12px; box-shadow: var(--shadow);
+    }
+    .nav-btn {
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      border: none; background: transparent; border-radius: 8px; cursor: pointer;
+      color: var(--text); transition: background 0.15s;
+    }
+    .nav-btn:hover { background: var(--primary-soft); color: var(--primary); }
+    .month-input {
+      border: none; background: transparent; padding: 8px 12px;
+      font-size: 0.95rem; font-weight: 600; font-family: inherit;
+      color: var(--text); cursor: pointer; border-radius: 8px;
+    }
+    .month-input:focus { outline: 2px solid var(--primary); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border: none; border-radius: 8px;
+      font-size: 0.9rem; font-weight: 600; font-family: inherit;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #fff; color: var(--text); box-shadow: var(--shadow); }
+    .btn-secondary:hover { background: var(--bg); }
+    .btn-icon {
+      width: 30px; height: 30px; padding: 0; background: transparent;
+      color: var(--text-muted); border-radius: 6px; font-size: 0.9rem;
+    }
+    .btn-icon:hover { background: var(--primary-soft); color: var(--primary); }
+    .btn-icon.danger:hover { background: var(--danger-soft); color: var(--danger); }
+    .btn-install { background: var(--success-soft); color: var(--success); }
+    .btn-install:hover { background: #d1fae5; }
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      background: var(--bg); color: var(--text-muted);
+    }
+    .sync-badge.loading { background: var(--warning-soft); color: var(--warning); }
+    .sync-badge.ok { background: var(--success-soft); color: var(--success); }
+    .sync-badge.error { background: var(--danger-soft); color: var(--danger); }
+    .prev-decl {
+      background: #fff; border-radius: var(--radius);
+      padding: 16px 22px; box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; flex-wrap: wrap; border-left: 4px solid var(--text-muted);
+    }
+    .prev-decl.due { border-left-color: var(--danger); }
+    .prev-decl.credit { border-left-color: var(--success); }
+    .prev-decl.remb { border-left-color: var(--info); }
+    .prev-decl-label {
+      font-size: 0.72rem; color: var(--text-muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px;
+    }
+    .prev-decl-value {
+      font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em; line-height: 1.2;
+    }
+    .prev-decl-value.due { color: var(--danger); }
+    .prev-decl-value.credit { color: var(--success); }
+    .prev-decl-value.remb { color: var(--info); }
+    .prev-decl-value.empty { font-size: 0.95rem; color: var(--text-muted); font-weight: 600; }
+    .prev-decl-meta { font-size: 0.82rem; color: var(--text-muted); text-align: right; }
+    .hidden { display: none !important; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 1000px) { .two-col { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .card-header h2 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    .tag {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; background: var(--bg); color: var(--text-muted);
+    }
+    .tag-vente { background: var(--primary-soft); color: var(--primary); }
+    .tag-euro { background: var(--success-soft); color: var(--success); }
+    .form-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .field input, .field select {
+      padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: var(--radius-xs); font-size: 0.9rem;
+      font-family: inherit; background: #fff; color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .field-grow { flex: 1 1 150px; min-width: 120px; }
+    .field-narrow { flex: 0 1 95px; }
+    .field-tiny { flex: 0 1 80px; }
+    .avoir-check {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.82rem; font-weight: 600;
+      color: var(--text-muted); padding: 9px 4px;
+      cursor: pointer; user-select: none;
+    }
+    .avoir-check input { cursor: pointer; width: 16px; height: 16px; accent-color: var(--danger); }
+    .avoir-check.active { color: var(--danger); }
+    .preview {
+      padding: 10px 14px; background: var(--primary-soft);
+      border-radius: var(--radius-xs); font-size: 0.85rem; color: var(--primary);
+    }
+    .preview.danger { background: var(--danger-soft); color: var(--danger); }
+    .template-row {
+      display: flex; gap: 8px; align-items: center;
+      padding-top: 8px; border-top: 1px dashed var(--border);
+      font-size: 0.82rem;
+    }
+    .template-label { color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    .template-select {
+      flex: 1; min-width: 120px; padding: 6px 10px;
+      border: 1px solid var(--border); border-radius: var(--radius-xs);
+      font-family: inherit; font-size: 0.85rem;
+      background: #fff; color: var(--text); cursor: pointer;
+    }
+    .template-select:focus { outline: none; border-color: var(--primary); }
+    .table-wrap { overflow-x: auto; margin: 0 -24px; padding: 0 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+      font-weight: 700; color: var(--text-muted);
+      padding: 8px 10px; text-align: left;
+      border-bottom: 2px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .actions { display: flex; gap: 2px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+    }
+    .badge-classique { background: var(--info-soft); color: var(--info); }
+    .badge-intracom { background: var(--warning-soft); color: var(--warning); }
+    .badge-avoir { background: var(--danger-soft); color: var(--danger); font-size: 0.65rem; }
+    .cases { display: flex; gap: 4px; flex-wrap: wrap; }
+    .case-badge {
+      display: inline-flex; align-items: center; padding: 2px 7px;
+      border-radius: 5px; font-size: 0.7rem; font-weight: 800;
+      font-family: ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: 0.02em;
+      cursor: help;
+    }
+    .case-a1 { background: #ede9fe; color: #5b21b6; }
+    .case-a3 { background: #fef3c7; color: #92400e; }
+    .case-08 { background: #fee2e2; color: #b91c1c; }
+    .case-09b { background: #fed7aa; color: #9a3412; }
+    .case-09 { background: #fef9c3; color: #854d0e; }
+    .case-20 { background: #d1fae5; color: #047857; }
+    .case-22 { background: #ecfccb; color: #3f6212; }
+    .case-25 { background: #fee2e2; color: #b91c1c; }
+    .case-27 { background: #ecfccb; color: #3f6212; }
+    .case-28 { background: #dbeafe; color: #1e40af; }
+    .empty {
+      text-align: center; color: var(--text-muted); font-size: 0.88rem;
+      padding: 20px 0; font-style: italic;
+    }
+    .recap-card { margin-top: 0; }
+    .recap-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .recap-sections { grid-template-columns: 1fr; } }
+    .recap-section { background: var(--bg); border-radius: var(--radius-sm); padding: 16px 18px; }
+    .recap-section h3 {
+      margin: 0 0 12px; font-size: 0.75rem; text-transform: uppercase;
+      letter-spacing: 0.08em; font-weight: 800; color: var(--text-muted);
+    }
+    .recap-section.collectee { background: #fef2f2; }
+    .recap-section.collectee h3 { color: var(--danger); }
+    .recap-section.deductible { background: #ecfdf5; }
+    .recap-section.deductible h3 { color: var(--success); }
+    .recap-line {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 12px; padding: 8px 0; font-size: 0.9rem;
+      border-bottom: 1px dashed rgba(0,0,0,0.06);
+    }
+    .recap-line:last-child { border-bottom: none; }
+    .recap-line .left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .recap-line .desc { color: var(--text); }
+    .recap-line .sub { color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 2px; }
+    .recap-line .amount {
+      font-variant-numeric: tabular-nums; font-weight: 700;
+      font-size: 1rem; white-space: nowrap;
+    }
+    .recap-line.total {
+      border-top: 2px solid rgba(0,0,0,0.12);
+      border-bottom: none; margin-top: 4px; padding-top: 12px; font-size: 0.95rem;
+    }
+    .recap-line.total .amount { font-size: 1.15rem; }
+    .recap-line .amount.danger { color: var(--danger); }
+    .recap-line .amount.success { color: var(--success); }
+    .solde-block {
+      margin-top: 20px; padding: 20px 24px; color: #fff;
+      border-radius: var(--radius-sm); display: flex; justify-content: space-between;
+      align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    .solde-block .label {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
+      font-weight: 700; opacity: 0.7; margin-bottom: 4px;
+    }
+    .solde-block .big {
+      font-size: 2rem; font-weight: 800;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1;
+    }
+    .solde-block .details {
+      font-size: 0.85rem; opacity: 0.85; text-align: right;
+      font-variant-numeric: tabular-nums; line-height: 1.6;
+    }
+    .solde-block.due { background: linear-gradient(135deg, #be123c, #e11d48); }
+    .solde-block.credit { background: linear-gradient(135deg, #047857, #059669); }
+    .solde-block.remb { background: linear-gradient(135deg, #1e40af, #2563eb); }
+    .solde-block.neutral { background: linear-gradient(135deg, #334155, #475569); }
+    .remb-box {
+      margin-top: 12px; padding: 14px 18px; background: var(--bg);
+      border-radius: var(--radius-sm); font-size: 0.88rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .remb-box .hint { color: var(--text-muted); font-size: 0.82rem; }
+    .remb-toggle {
+      display: inline-flex; background: #fff; border-radius: 8px;
+      padding: 3px; box-shadow: inset 0 0 0 1px var(--border);
+    }
+    .remb-toggle button {
+      padding: 7px 14px; border: none; background: transparent; cursor: pointer;
+      font-family: inherit; font-size: 0.82rem; font-weight: 600;
+      color: var(--text-muted); border-radius: 6px; transition: all 0.15s;
+    }
+    .remb-toggle button.active.report { background: var(--success); color: #fff; }
+    .remb-toggle button.active.refund { background: var(--info); color: #fff; }
+    .solde-note {
+      margin-top: 12px; font-size: 0.82rem;
+      color: var(--text-muted); text-align: center;
+    }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; padding: 20px; animation: fadeIn 0.15s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: #fff; border-radius: var(--radius);
+      max-width: 760px; width: 100%; max-height: 85vh;
+      overflow-y: auto; padding: 0;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      display: flex; flex-direction: column;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: #fff; z-index: 1;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+    .guide-case {
+      padding: 14px 16px; background: var(--bg);
+      border-radius: var(--radius-sm);
+    }
+    .guide-case-title {
+      font-weight: 700; font-size: 0.95rem; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .guide-case-desc {
+      font-size: 0.85rem; color: var(--text-muted); line-height: 1.55;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #0f172a; color: #fff; padding: 12px 20px;
+      border-radius: 8px; font-size: 0.85rem; font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      animation: slideIn 0.2s ease; z-index: 2000;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media (max-width: 600px) {
+      body { padding: 16px 12px 40px; }
+      .card { padding: 18px 16px; }
+      .brand h1 { font-size: 1.15rem; }
+      .header-actions { width: 100%; }
+      .month-nav { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">TVA</div>
+      <div>
+        <h1>Suivi TVA — CA3</h1>
+        <p>Déclaration mensuelle · arrondi à l'euro</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="sync-badge loading" id="syncBadge">⏳ Chargement…</span>
+      <button class="btn btn-secondary" id="btnGuide">? Guide des cases</button>
+      <button class="btn btn-install hidden" id="btnInstall">⬇ Installer</button>
+      <div class="month-nav">
+        <button class="nav-btn" id="btnPrev" title="Mois précédent">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <input type="month" id="monthPicker" class="month-input">
+        <button class="nav-btn" id="btnNext" title="Mois suivant">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn btn-secondary" id="btnToday">Aujourd'hui</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="prev-decl" id="prevDecl"></section>
+
+  <div class="two-col">
+    <section class="card">
+      <header class="card-header">
+        <h2>💶 Ventes & encaissements</h2>
+        <span class="tag tag-vente">France · multi-taux</span>
+      </header>
+      <div class="form-row">
+        <div class="field field-grow">
+          <label>Libellé</label>
+          <input type="text" id="inpVenteLabel" placeholder="Prestation, facture n°…">
+        </div>
+        <div class="field field-tiny">
+          <label>Taux</label>
+          <select id="inpVenteRate">
+            <option value="0.20">20 %</option>
+            <option value="0.10">10 %</option>
+            <option value="0.055">5,5 %</option>
+            <option value="0.021">2,1 %</option>
+          </select>
+        </div>
+        <div class="field field-tiny">
+          <label>Montant HT</label>
+          <input type="number" id="inpVenteMontant" min="0" step="0.01" placeholder="0,00">
+        </div>
+        <label class="avoir-check" id="avoirVenteWrap">
+          <input type="checkbox" id="inpVenteAvoir">
+          <span>Avoir</span>
+        </label>
+        <button class="btn btn-primary" id="btnAddVente">+ Ajouter</button>
+      </div>
+      <div id="ventePreview" class="preview hidden"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Libellé</th><th class="num">HT</th><th class="num">TVA</th>
+              <th class="num">TTC</th><th>Cases</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="ventesBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyVentes" class="empty">Aucune vente ce mois.</div>
+    </section>
+
+    <section class="card">
+      <header class="card-header">
+        <h2>🧾 Achats</h2>
+      </header>
+      <div class="form-row">
+        <div class="field field-grow">
+          <label>Libellé</label>
+          <input type="text" id="inpLabel" placeholder="Fourniture, abonnement…">
+        </div>
+        <div class="field field-tiny">
+          <label>Type</label>
+          <select id="inpType">
+            <option value="classique">Classique</option>
+            <option value="intracom">Intracom</option>
+          </select>
+        </div>
+        <div class="field field-tiny" id="rateField">
+          <label>Taux</label>
+          <select id="inpRate">
+            <option value="0.20">20 %</option>
+            <option value="0.10">10 %</option>
+            <option value="0.055">5,5 %</option>
+            <option value="0.021">2,1 %</option>
+          </select>
+        </div>
+        <div class="field field-tiny" id="modeField">
+          <label>Montant</label>
+          <select id="inpMode">
+            <option value="ht">HT</option>
+            <option value="ttc">TTC</option>
+          </select>
+        </div>
+        <div class="field field-tiny">
+          <label>Montant €</label>
+          <input type="number" id="inpMontant" min="0" step="0.01" placeholder="0,00">
+        </div>
+        <label class="avoir-check" id="avoirAchatWrap">
+          <input type="checkbox" id="inpAchatAvoir">
+          <span>Avoir</span>
+        </label>
+        <button class="btn btn-primary" id="btnAdd">+ Ajouter</button>
+      </div>
+      <div class="template-row">
+        <span class="template-label">Modèles :</span>
+        <select class="template-select" id="achatTemplateSelect">
+          <option value="">— Charger un modèle —</option>
+        </select>
+        <button class="btn btn-icon danger hidden" id="btnDelAchatTemplate" title="Supprimer le modèle sélectionné">🗑</button>
+      </div>
+      <div id="calcPreview" class="preview hidden"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Libellé</th><th>Type</th><th class="num">HT</th>
+              <th class="num">TVA</th><th class="num">TTC</th><th>Cases</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="achatsBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyAchats" class="empty">Aucun achat ce mois.</div>
+    </section>
+  </div>
+
+  <section class="card recap-card">
+    <header class="card-header">
+      <h2>📋 Récapitulatif CA3</h2>
+      <span class="tag tag-euro">Arrondi à l'euro</span>
+    </header>
+    <div id="recapGrid"></div>
+  </section>
+</div>
+
+<div class="modal-overlay hidden" id="guideModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📖 Guide des cases CA3</h2>
+      <button class="btn btn-icon" id="btnCloseGuide" title="Fermer">✕</button>
+    </div>
+    <div class="modal-body" id="guideContent"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODULE FIREBASE
+     ============================================================ -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  import { getFirestore, collection, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCCK_U_HU-F3SUShEzaCn90kfcFrR-movQ",
+    authDomain: "suivi-tva.firebaseapp.com",
+    projectId: "suivi-tva",
+    storageBucket: "suivi-tva.firebasestorage.app",
+    messagingSenderId: "756190584769",
+    appId: "1:756190584769:web:3de6659988087a8fef1940"
+  };
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    window.__db = db;
+    window.__fb = { collection, getDocs, doc, getDoc, setDoc };
+    window.dispatchEvent(new Event('firebase-ready'));
+  } catch (e) {
+    console.error('Firebase init error:', e);
+    window.dispatchEvent(new Event('firebase-ready'));
+  }
+</script>
+
+<!-- ============================================================
+     APPLICATION
+     ============================================================ -->
+<script>
+const STORAGE_DATA = 'tva_ca3_data_v4';
+const STORAGE_TPL = 'tva_ca3_templates_v2';
+const SEUIL_REMBOURSEMENT = 150;
+
+const RATES = [
+  { value: 0.20,  label: '20 %',  case: '08',  color: '08' },
+  { value: 0.10,  label: '10 %',  case: '09B', color: '09b' },
+  { value: 0.055, label: '5,5 %', case: '09',  color: '09' },
+  { value: 0.021, label: '2,1 %', case: '09',  color: '09' }
+];
+
+const CASE_HINTS = {
+  'A1':  'Base HT des ventes de prestations France',
+  'A3':  'Base HT des acquisitions intracommunautaires',
+  '08':  'TVA collectée au taux normal 20 % (ventes + autoliquidation UE)',
+  '09B': 'TVA collectée au taux particulier 10 %',
+  '09':  'TVA collectée aux taux réduits 5,5 % et 2,1 %',
+  '20':  'TVA déductible sur biens et services (achats classiques tous taux + intracom)',
+  '22':  'Report du crédit de la période précédente',
+  '23':  'Total TVA déductible = 20 + 22',
+  '25':  'Crédit de TVA (si TVA collectée < TVA déductible)',
+  '27':  'Crédit de TVA à reporter sur la déclaration suivante',
+  '28':  'Demande de remboursement de crédit (≥ 150 € au réel normal)'
+};
+
+const GUIDE_CONTENT = [
+  { case: 'A1', color: 'a1', title: 'Ventes de prestations France', desc: 'Base HT des prestations de services réalisées en France. La TVA correspondante est déclarée en case 08 (20 %), 09B (10 %) ou 09 (5,5 % / 2,1 %). Les avoirs réduisent cette base.' },
+  { case: 'A3', color: 'a3', title: 'Acquisitions intracommunautaires', desc: 'Base HT des achats de biens et services auprès de fournisseurs UE. La TVA 20 % est auto-liquidée : elle est collectée en case 08 et déduite en case 20 dans la même déclaration. Neutre en trésorerie.' },
+  { case: '08', color: '08', title: 'TVA collectée au taux normal (20 %)', desc: 'Cumul de la TVA sur vos ventes à 20 % et de la TVA auto-liquidée sur vos acquisitions intracom.' },
+  { case: '09B', color: '09b', title: 'TVA collectée au taux particulier (10 %)', desc: 'TVA sur vos ventes au taux de 10 %.' },
+  { case: '09', color: '09', title: 'TVA collectée aux taux réduits (5,5 % / 2,1 %)', desc: 'TVA sur vos ventes aux taux de 5,5 % ou 2,1 %. Regroupés sur la même case 09.' },
+  { case: '20', color: '20', title: 'TVA déductible sur biens et services', desc: 'Cumul de la TVA sur vos achats classiques (tous taux) et de la TVA auto-liquidée sur acquisitions intracom.' },
+  { case: '22', color: '22', title: 'Report du crédit de la période précédente', desc: 'Crédit qui figurait en case 27 du mois précédent (ou 0 si vous aviez demandé un remboursement en case 28).' },
+  { case: '23', color: '20', title: 'Total TVA déductible', desc: 'Somme des cases 20 + 22.' },
+  { case: '25', color: '08', title: 'Crédit de TVA', desc: 'Si la TVA collectée est inférieure à la TVA déductible, le solde créditeur apparaît ici.' },
+  { case: '27', color: '27', title: 'Crédit de TVA à reporter', desc: 'Montant du crédit conservé pour le mois suivant, repris en case 22.' },
+  { case: '28', color: '28', title: 'Demande de remboursement de crédit', desc: 'Uniquement si vous choisissez le remboursement. Au réel normal, possible dès 150 €. La case 27 reste alors à 0.' }
+];
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function rEuro(n) { return Math.round(n); }
+function fmtEur(n) { return rEuro(n).toLocaleString('fr-FR') + ' €'; }
+function fmtCents(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
+function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(function () { el.remove(); }, 2500);
+}
+function rateLabel(r) {
+  const found = RATES.find(function (x) { return Math.abs(x.value - r) < 0.0001; });
+  return found ? found.label : '20 %';
+}
+function rateCase(r) {
+  const found = RATES.find(function (x) { return Math.abs(x.value - r) < 0.0001; });
+  return found ? found.case : '08';
+}
+function rateColor(r) {
+  const found = RATES.find(function (x) { return Math.abs(x.value - r) < 0.0001; });
+  return found ? found.color : '08';
+}
+
+// ============================================================
+//  NORMALISATION
+// ============================================================
+function normalizeAchat(a) {
+  const out = Object.assign({}, a);
+  if (out.type === 'normal20' || out.type === 'classique20') { out.type = 'classique'; out.rate = 0.20; }
+  else if (out.type === 'reduit10') { out.type = 'classique'; out.rate = 0.10; }
+  else if (out.type === 'ue-service' || out.type === 'ue-bien') { out.type = 'intracom'; out.rate = 0.20; }
+  else if (out.type === 'classique' && !out.rate) out.rate = 0.20;
+  else if (out.type === 'intracom') out.rate = 0.20;
+  if (!out.avoir) out.avoir = false;
+  return out;
+}
+function normalizeVente(v) {
+  const out = Object.assign({}, v);
+  if (!out.rate) out.rate = 0.20;
+  if (!out.avoir) out.avoir = false;
+  return out;
+}
+
+// ============================================================
+//  ÉTAT (rempli par initFirestore)
+// ============================================================
+let data = {};
+let templates = { achats: [] };
+let firebaseLoaded = false;
+
+// ============================================================
+//  LECTURE LOCALSTORAGE (migration + fallback)
+// ============================================================
+function loadDataFromLocal() {
+  try {
+    const v4 = localStorage.getItem(STORAGE_DATA);
+    if (v4) return JSON.parse(v4);
+    const old = localStorage.getItem('tva_ca3_data_v3') || localStorage.getItem('tva_ca3_data_v2');
+    if (old) {
+      const d = JSON.parse(old);
+      localStorage.setItem(STORAGE_DATA, JSON.stringify(d));
+      return d;
+    }
+    return {};
+  } catch (e) { return {}; }
+}
+function loadTemplatesFromLocal() {
+  try {
+    const t = JSON.parse(localStorage.getItem(STORAGE_TPL)) || {};
+    if (!Array.isArray(t.achats)) {
+      const old = JSON.parse(localStorage.getItem('tva_ca3_templates_v1') || '{}');
+      t.achats = Array.isArray(old.achats) ? old.achats : [];
+    }
+    delete t.ventes;
+    return { achats: t.achats || [] };
+  } catch (e) { return { achats: [] }; }
+}
+
+// ============================================================
+//  SAUVEGARDE (localStorage + Firestore)
+// ============================================================
+async function saveData() {
+  try { localStorage.setItem(STORAGE_DATA, JSON.stringify(data)); } catch (e) {}
+
+  if (window.__db && window.__fb && firebaseLoaded) {
+    try {
+      const k = getMonthKey();
+      const bucket = getBucket(k);
+      await window.__fb.setDoc(window.__fb.doc(window.__db, 'declarations', k), bucket);
+    } catch (e) {
+      console.error('Firestore saveData failed:', e);
+      toast('⚠️ Sauvegarde locale uniquement (Firestore inaccessible)');
+    }
+  }
+}
+
+async function saveTemplates() {
+  try { localStorage.setItem(STORAGE_TPL, JSON.stringify(templates)); } catch (e) {}
+
+  if (window.__db && window.__fb && firebaseLoaded) {
+    try {
+      await window.__fb.setDoc(window.__fb.doc(window.__db, 'settings', 'templates'), templates);
+    } catch (e) {
+      console.error('Firestore saveTemplates failed:', e);
+    }
+  }
+}
+
+// ============================================================
+//  INITIALISATION FIRESTORE
+// ============================================================
+function setSyncBadge(cls, text) {
+  const el = document.getElementById('syncBadge');
+  if (!el) return;
+  el.className = 'sync-badge ' + cls;
+  el.textContent = text;
+}
+
+async function initFirestore() {
+  setSyncBadge('loading', '⏳ Chargement…');
+
+  // Attendre le module Firebase (avec timeout de 10 s)
+  if (!window.__db) {
+    try {
+      await Promise.race([
+        new Promise(function (resolve) { window.addEventListener('firebase-ready', resolve, { once: true }); }),
+        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('timeout')); }, 10000); })
+      ]);
+    } catch (e) {
+      console.error('Firebase non chargé :', e);
+      data = loadDataFromLocal();
+      templates = loadTemplatesFromLocal();
+      firebaseLoaded = true;
+      setSyncBadge('error', '⚠️ Hors ligne');
+      refreshAll();
+      toast('⚠️ Firebase inaccessible — mode local');
+      return;
+    }
+  }
+
+  const db = window.__db;
+  const fb = window.__fb;
+
+  try {
+    // 1. Charger les déclarations
+    const snap = await fb.getDocs(fb.collection(db, 'declarations'));
+    const firestoreData = {};
+    snap.forEach(function (d) { firestoreData[d.id] = d.data(); });
+
+    // 2. Charger les modèles
+    const tplSnap = await fb.getDoc(fb.doc(db, 'settings', 'templates'));
+    let firestoreTemplates = { achats: [] };
+    if (tplSnap.exists()) {
+      const t = tplSnap.data();
+      if (Array.isArray(t.achats)) firestoreTemplates.achats = t.achats;
+    }
+
+    const firestoreEmpty = Object.keys(firestoreData).length === 0 && firestoreTemplates.achats.length === 0;
+
+    if (firestoreEmpty) {
+      // 3. Migration depuis localStorage si Firestore est vide
+      const localData = loadDataFromLocal();
+      const localTemplates = loadTemplatesFromLocal();
+      const hasLocal = Object.keys(localData).length > 0 || localTemplates.achats.length > 0;
+
+      if (hasLocal) {
+        for (const key of Object.keys(localData)) {
+          await fb.setDoc(fb.doc(db, 'declarations', key), localData[key]);
+        }
+        if (localTemplates.achats.length > 0) {
+          await fb.setDoc(fb.doc(db, 'settings', 'templates'), localTemplates);
+        }
+        data = localData;
+        templates = localTemplates;
+        toast('📦 Données locales migrées vers Firestore');
+      } else {
+        data = {};
+        templates = { achats: [] };
+      }
+    } else {
+      data = firestoreData;
+      templates = firestoreTemplates;
+    }
+
+    firebaseLoaded = true;
+    setSyncBadge('ok', '☁️ Synchronisé');
+    refreshAll();
+
+  } catch (e) {
+    console.error('Firestore init failed:', e);
+    data = loadDataFromLocal();
+    templates = loadTemplatesFromLocal();
+    firebaseLoaded = true;
+    setSyncBadge('error', '⚠️ Hors ligne');
+    refreshAll();
+    toast('⚠️ Firestore inaccessible — mode local');
+  }
+}
+
+// ============================================================
+//  BUCKET MENSUEL
+// ============================================================
+function getMonthKey() {
+  return document.getElementById('monthPicker').value || new Date().toISOString().slice(0, 7);
+}
+function getBucket(key) {
+  const k = key || getMonthKey();
+  if (!data[k]) data[k] = { achats: [], ventes: [], remboursement: false };
+  if (!Array.isArray(data[k].achats)) data[k].achats = [];
+  if (!Array.isArray(data[k].ventes)) data[k].ventes = [];
+  if (typeof data[k].remboursement !== 'boolean') data[k].remboursement = false;
+  return data[k];
+}
+function getAchats() { return getBucket().achats.map(normalizeAchat); }
+function getVentes() { return getBucket().ventes.map(normalizeVente); }
+
+// ============================================================
+//  NAVIGATION MOIS
+// ============================================================
+const monthPicker = document.getElementById('monthPicker');
+const nowD = new Date();
+monthPicker.value = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0');
+
+document.getElementById('btnToday').addEventListener('click', function () {
+  const d = new Date();
+  monthPicker.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  refreshAll();
+});
+function shiftMonth(delta) {
+  const v = monthPicker.value;
+  if (!v) return;
+  const p = v.split('-').map(Number);
+  const d = new Date(p[0], p[1] - 1 + delta, 1);
+  monthPicker.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  refreshAll();
+}
+document.getElementById('btnPrev').addEventListener('click', function () { shiftMonth(-1); });
+document.getElementById('btnNext').addEventListener('click', function () { shiftMonth(1); });
+monthPicker.addEventListener('change', refreshAll);
+
+// ============================================================
+//  FORMULAIRE VENTES
+// ============================================================
+const inpVenteLabel = document.getElementById('inpVenteLabel');
+const inpVenteRate = document.getElementById('inpVenteRate');
+const inpVenteMontant = document.getElementById('inpVenteMontant');
+const inpVenteAvoir = document.getElementById('inpVenteAvoir');
+const ventePreview = document.getElementById('ventePreview');
+const avoirVenteWrap = document.getElementById('avoirVenteWrap');
+
+function updateVentePreview() {
+  const ht = parseFloat(inpVenteMontant.value) || 0;
+  const rate = parseFloat(inpVenteRate.value);
+  const avoir = inpVenteAvoir.checked;
+  avoirVenteWrap.classList.toggle('active', avoir);
+  if (ht <= 0) { ventePreview.classList.add('hidden'); return; }
+  const tva = round2(ht * rate);
+  const ttc = round2(ht + tva);
+  const c = rateCase(rate);
+  ventePreview.classList.remove('hidden');
+  ventePreview.classList.toggle('danger', avoir);
+  ventePreview.innerHTML = (avoir ? '<strong>Avoir :</strong> ' : '') +
+    'HT <strong>' + fmtCents(ht) + '</strong> · TVA ' + rateLabel(rate) +
+    ' <strong>' + fmtCents(tva) + '</strong> · TTC <strong>' + fmtCents(ttc) +
+    '</strong> · Cases <strong>A1</strong> + <strong>' + c + '</strong>';
+}
+inpVenteMontant.addEventListener('input', updateVentePreview);
+inpVenteRate.addEventListener('change', updateVentePreview);
+inpVenteAvoir.addEventListener('change', updateVentePreview);
+
+document.getElementById('btnAddVente').addEventListener('click', function () {
+  if (!firebaseLoaded) { toast('⏳ Chargement en cours, patientez…'); return; }
+  const label = inpVenteLabel.value.trim() || 'Vente';
+  const ht = parseFloat(inpVenteMontant.value);
+  const rate = parseFloat(inpVenteRate.value);
+  const avoir = inpVenteAvoir.checked;
+  if (!ht || ht <= 0) { alert('Montant HT invalide.'); return; }
+  const tva = round2(ht * rate);
+  getBucket().ventes.push({
+    id: Date.now() + Math.random(),
+    label: label, rate: rate, avoir: avoir,
+    ht: round2(ht), tva: tva, ttc: round2(ht + tva)
+  });
+  saveData();
+  inpVenteLabel.value = '';
+  inpVenteMontant.value = '';
+  inpVenteAvoir.checked = false;
+  avoirVenteWrap.classList.remove('active');
+  ventePreview.classList.add('hidden');
+  refreshAll();
+});
+
+function deleteVente(id) {
+  const b = getBucket();
+  b.ventes = b.ventes.filter(function (v) { return v.id !== id; });
+  saveData();
+  refreshAll();
+}
+
+// ============================================================
+//  FORMULAIRE ACHATS
+// ============================================================
+const inpLabel = document.getElementById('inpLabel');
+const inpType = document.getElementById('inpType');
+const inpRate = document.getElementById('inpRate');
+const inpMode = document.getElementById('inpMode');
+const inpMontant = document.getElementById('inpMontant');
+const inpAchatAvoir = document.getElementById('inpAchatAvoir');
+const calcPreview = document.getElementById('calcPreview');
+const rateField = document.getElementById('rateField');
+const modeField = document.getElementById('modeField');
+const avoirAchatWrap = document.getElementById('avoirAchatWrap');
+
+function isIntracom() { return inpType.value === 'intracom'; }
+
+function updateAchatFormVisibility() {
+  const intra = isIntracom();
+  rateField.classList.toggle('hidden', intra);
+  modeField.classList.toggle('hidden', intra);
+  if (intra) inpMode.value = 'ht';
+}
+
+function computeAchat() {
+  const intra = isIntracom();
+  const mode = intra ? 'ht' : inpMode.value;
+  const rate = intra ? 0.20 : parseFloat(inpRate.value);
+  const montant = parseFloat(inpMontant.value) || 0;
+  let ht, tva, ttc;
+  if (mode === 'ttc') {
+    ttc = montant; ht = ttc / (1 + rate); tva = ttc - ht;
+  } else {
+    ht = montant; tva = ht * rate; ttc = ht + tva;
+  }
+  return { ht: ht, tva: tva, ttc: ttc, rate: rate, intra: intra };
+}
+
+function updateAchatPreview() {
+  updateAchatFormVisibility();
+  const avoir = inpAchatAvoir.checked;
+  avoirAchatWrap.classList.toggle('active', avoir);
+  const montant = parseFloat(inpMontant.value) || 0;
+  if (montant <= 0) { calcPreview.classList.add('hidden'); return; }
+  const a = computeAchat();
+  calcPreview.classList.remove('hidden');
+  calcPreview.classList.toggle('danger', avoir);
+  if (a.intra) {
+    calcPreview.innerHTML = (avoir ? '<strong>Avoir intracom :</strong> ' : 'Intracom : ') +
+      'HT <strong>' + fmtCents(a.ht) + '</strong> · TVA 20 % <strong>' + fmtCents(a.tva) +
+      '</strong> → <strong>A3</strong> + <strong>08</strong> + <strong>20</strong>';
+  } else {
+    calcPreview.innerHTML = (avoir ? '<strong>Avoir :</strong> ' : '') +
+      'HT <strong>' + fmtCents(a.ht) + '</strong> · TVA ' + rateLabel(a.rate) +
+      ' <strong>' + fmtCents(a.tva) + '</strong> · TTC <strong>' + fmtCents(a.ttc) +
+      '</strong> → <strong>20</strong>';
+  }
+}
+inpMontant.addEventListener('input', updateAchatPreview);
+inpType.addEventListener('change', updateAchatPreview);
+inpRate.addEventListener('change', updateAchatPreview);
+inpMode.addEventListener('change', updateAchatPreview);
+inpAchatAvoir.addEventListener('change', updateAchatPreview);
+
+document.getElementById('btnAdd').addEventListener('click', function () {
+  if (!firebaseLoaded) { toast('⏳ Chargement en cours, patientez…'); return; }
+  const label = inpLabel.value.trim() || 'Achat';
+  const montant = parseFloat(inpMontant.value);
+  const avoir = inpAchatAvoir.checked;
+  if (!montant || montant <= 0) { alert('Montant invalide.'); return; }
+  const a = computeAchat();
+  getBucket().achats.push({
+    id: Date.now() + Math.random(),
+    label: label,
+    type: a.intra ? 'intracom' : 'classique',
+    rate: a.rate,
+    avoir: avoir,
+    ht: round2(a.ht), tva: round2(a.tva), ttc: round2(a.ttc)
+  });
+  saveData();
+  inpLabel.value = '';
+  inpMontant.value = '';
+  inpAchatAvoir.checked = false;
+  avoirAchatWrap.classList.remove('active');
+  calcPreview.classList.add('hidden');
+  refreshAll();
+});
+
+function deleteAchat(id) {
+  const b = getBucket();
+  b.achats = b.achats.filter(function (a) { return a.id !== id; });
+  saveData();
+  refreshAll();
+}
+
+// ============================================================
+//  MODÈLES (achats uniquement)
+// ============================================================
+function refreshAchatTemplateSelect() {
+  const sel = document.getElementById('achatTemplateSelect');
+  const delBtn = document.getElementById('btnDelAchatTemplate');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">— Charger un modèle —</option>';
+  templates.achats.forEach(function (t) {
+    const opt = document.createElement('option');
+    opt.value = String(t.id);
+    opt.textContent = t.label || '(sans nom)';
+    sel.appendChild(opt);
+  });
+  if (current) {
+    const found = templates.achats.find(function (t) { return String(t.id) === current; });
+    if (found) sel.value = current;
+  }
+  delBtn.classList.toggle('hidden', !sel.value);
+}
+
+document.getElementById('achatTemplateSelect').addEventListener('change', function () {
+  const sel = this;
+  const id = sel.value;
+  const delBtn = document.getElementById('btnDelAchatTemplate');
+  delBtn.classList.toggle('hidden', !id);
+  if (!id) return;
+
+  const tpl = templates.achats.find(function (t) { return String(t.id) === String(id); });
+  if (!tpl) { toast('Modèle introuvable'); return; }
+
+  inpLabel.value = tpl.label || '';
+  inpType.value = (tpl.type === 'intracom') ? 'intracom' : 'classique';
+  if (inpType.value === 'classique') {
+    const targetRate = parseFloat(tpl.rate != null ? tpl.rate : 0.20);
+    Array.prototype.forEach.call(inpRate.options, function (opt) {
+      if (Math.abs(parseFloat(opt.value) - targetRate) < 0.0001) inpRate.value = opt.value;
+    });
+    inpMode.value = 'ht';
+  }
+  inpMontant.value = (tpl.ht != null) ? tpl.ht : '';
+  updateAchatFormVisibility();
+  updateAchatPreview();
+  toast('Modèle chargé : ' + (tpl.label || ''));
+});
+
+document.getElementById('btnDelAchatTemplate').addEventListener('click', function () {
+  const sel = document.getElementById('achatTemplateSelect');
+  const id = sel.value;
+  if (!id) return;
+  if (!confirm('Supprimer ce modèle ?')) return;
+  templates.achats = templates.achats.filter(function (t) { return String(t.id) !== String(id); });
+  saveTemplates();
+  refreshAchatTemplateSelect();
+  toast('Modèle supprimé');
+});
+
+function saveAchatAsTemplate(id) {
+  const a = getAchats().find(function (x) { return String(x.id) === String(id); });
+  if (!a) { toast('Achat introuvable'); return; }
+  templates.achats.push({
+    id: 'tpl_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+    label: a.label,
+    type: a.type,
+    rate: a.rate,
+    ht: a.ht
+  });
+  saveTemplates();
+  refreshAchatTemplateSelect();
+  toast('Achat enregistré comme modèle');
+}
+
+// ============================================================
+//  RENDU TABLEAUX
+// ============================================================
+function renderVentes() {
+  const ventes = getVentes();
+  const tbody = document.getElementById('ventesBody');
+  const empty = document.getElementById('emptyVentes');
+  tbody.innerHTML = '';
+  if (ventes.length === 0) { empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+
+  ventes.forEach(function (v) {
+    const sign = v.avoir ? -1 : 1;
+    const c = rateCase(v.rate);
+    const cc = rateColor(v.rate);
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + escapeHtml(v.label) + (v.avoir ? ' <span class="badge badge-avoir">Avoir</span>' : '') + '</td>' +
+      '<td class="num">' + (sign < 0 ? '−' : '') + fmtCents(v.ht) + '</td>' +
+      '<td class="num">' + (sign < 0 ? '−' : '') + fmtCents(v.tva) + '</td>' +
+      '<td class="num">' + (sign < 0 ? '−' : '') + fmtCents(v.ttc) + '</td>' +
+      '<td><div class="cases">' +
+        '<span class="case-badge case-a1" title="' + CASE_HINTS['A1'] + '">A1</span>' +
+        '<span class="case-badge case-' + cc + '" title="' + CASE_HINTS[c] + '">' + c + '</span>' +
+      '</div></td>' +
+      '<td><button class="btn btn-icon danger" data-del="' + v.id + '" title="Supprimer">✕</button></td>';
+    tbody.appendChild(tr);
+  });
+
+  Array.prototype.forEach.call(tbody.querySelectorAll('[data-del]'), function (btn) {
+    btn.addEventListener('click', function () {
+      if (!firebaseLoaded) { toast('⏳ Chargement en cours'); return; }
+      const id = parseFloat(btn.dataset.del);
+      if (confirm('Supprimer cette vente ?')) deleteVente(id);
+    });
+  });
+}
+
+function renderAchats() {
+  const achats = getAchats();
+  const tbody = document.getElementById('achatsBody');
+  const empty = document.getElementById('emptyAchats');
+  tbody.innerHTML = '';
+  if (achats.length === 0) { empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+
+  achats.forEach(function (a) {
+    const intra = a.type === 'intracom';
+    const sign = a.avoir ? -1 : 1;
+    const badge = intra
+      ? '<span class="badge badge-intracom">Intracom</span>'
+      : '<span class="badge badge-classique">Classique ' + rateLabel(a.rate) + '</span>';
+    const avoirBadge = a.avoir ? ' <span class="badge badge-avoir">Avoir</span>' : '';
+    const cases = intra
+      ? '<div class="cases">' +
+          '<span class="case-badge case-a3" title="' + CASE_HINTS['A3'] + '">A3</span>' +
+          '<span class="case-badge case-08" title="' + CASE_HINTS['08'] + '">08</span>' +
+          '<span class="case-badge case-20" title="' + CASE_HINTS['20'] + '">20</span>' +
+        '</div>'
+      : '<div class="cases"><span class="case-badge case-20" title="' + CASE_HINTS['20'] + '">20</span></div>';
+
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + escapeHtml(a.label) + avoirBadge + '</td>' +
+      '<td>' + badge + '</td>' +
+      '<td class="num">' + (sign < 0 ? '−' : '') + fmtCents(a.ht) + '</td>' +
+      '<td class="num">' + (sign < 0 ? '−' : '') + fmtCents(a.tva) + '</td>' +
+      '<td class="num">' + (sign < 0 ? '−' : '') + fmtCents(a.ttc) + '</td>' +
+      '<td>' + cases + '</td>' +
+      '<td><div class="actions">' +
+        '<button class="btn btn-icon" data-tpl="' + a.id + '" title="Enregistrer comme modèle">★</button>' +
+        '<button class="btn btn-icon danger" data-del="' + a.id + '" title="Supprimer">✕</button>' +
+      '</div></td>';
+    tbody.appendChild(tr);
+  });
+
+  Array.prototype.forEach.call(tbody.querySelectorAll('[data-del]'), function (btn) {
+    btn.addEventListener('click', function () {
+      if (!firebaseLoaded) { toast('⏳ Chargement en cours'); return; }
+      const id = parseFloat(btn.dataset.del);
+      if (confirm('Supprimer cet achat ?')) deleteAchat(id);
+    });
+  });
+  Array.prototype.forEach.call(tbody.querySelectorAll('[data-tpl]'), function (btn) {
+    btn.addEventListener('click', function () {
+      saveAchatAsTemplate(btn.dataset.tpl);
+    });
+  });
+}
+
+// ============================================================
+//  CALCULS CA3
+// ============================================================
+function computeRecap(bucket, creditPrecedent) {
+  bucket = bucket || { achats: [], ventes: [], remboursement: false };
+  const achats = (bucket.achats || []).map(normalizeAchat);
+  const ventes = (bucket.ventes || []).map(normalizeVente);
+
+  let htVentes = 0, htVentes20 = 0, htVentes10 = 0, htVentesReduit = 0;
+  let tvaV20 = 0, tvaV10 = 0, tvaVReduit = 0;
+
+  ventes.forEach(function (v) {
+    const sign = v.avoir ? -1 : 1;
+    htVentes += v.ht * sign;
+    if (Math.abs(v.rate - 0.20) < 0.0001) { htVentes20 += v.ht * sign; tvaV20 += v.tva * sign; }
+    else if (Math.abs(v.rate - 0.10) < 0.0001) { htVentes10 += v.ht * sign; tvaV10 += v.tva * sign; }
+    else { htVentesReduit += v.ht * sign; tvaVReduit += v.tva * sign; }
+  });
+
+  let htIntracom = 0, tvaIntracom = 0, tvaClassiques = 0;
+
+  achats.forEach(function (a) {
+    const sign = a.avoir ? -1 : 1;
+    if (a.type === 'intracom') {
+      htIntracom += a.ht * sign;
+      tvaIntracom += a.tva * sign;
+    } else {
+      tvaClassiques += a.tva * sign;
+    }
+  });
+
+  const caseA1 = rEuro(htVentes);
+  const caseA1_20 = rEuro(htVentes20);
+  const caseA1_10 = rEuro(htVentes10);
+  const caseA1_reduit = rEuro(htVentesReduit);
+  const caseA3 = rEuro(htIntracom);
+
+  const case08_ventes = rEuro(tvaV20);
+  const case08_intracom = rEuro(tvaIntracom);
+  const case08_total = rEuro(tvaV20 + tvaIntracom);
+  const case09b = rEuro(tvaV10);
+  const case09 = rEuro(tvaVReduit);
+  const totalCollectee = rEuro(tvaV20 + tvaV10 + tvaVReduit + tvaIntracom);
+
+  const case20_intracom = rEuro(tvaIntracom);
+  const case20_classiques = rEuro(tvaClassiques);
+  const case20_total = rEuro(tvaIntracom + tvaClassiques);
+  const case22 = rEuro(creditPrecedent);
+  const case23 = rEuro(case20_total + case22);
+
+  const solde = totalCollectee - case23;
+  let tvaDue = 0, credit = 0, creditARePorter = 0, remboursement = 0;
+
+  if (solde > 0) {
+    tvaDue = solde;
+  } else if (solde < 0) {
+    credit = -solde;
+    if (bucket.remboursement && credit >= SEUIL_REMBOURSEMENT) {
+      remboursement = credit;
+      creditARePorter = 0;
+    } else {
+      creditARePorter = credit;
+    }
+  }
+
+  return {
+    caseA1: caseA1, caseA1_20: caseA1_20, caseA1_10: caseA1_10, caseA1_reduit: caseA1_reduit,
+    caseA3: caseA3,
+    case08_ventes: case08_ventes, case08_intracom: case08_intracom, case08_total: case08_total,
+    case09b: case09b, case09: case09,
+    totalCollectee: totalCollectee,
+    case20_intracom: case20_intracom, case20_classiques: case20_classiques, case20_total: case20_total,
+    case22: case22, case23: case23,
+    solde: solde, tvaDue: tvaDue, credit: credit,
+    creditARePorter: creditARePorter, remboursement: remboursement
+  };
+}
+
+function hasMonthData(key) {
+  const b = data[key];
+  if (!b) return false;
+  return (Array.isArray(b.achats) && b.achats.length > 0) ||
+         (Array.isArray(b.ventes) && b.ventes.length > 0);
+}
+
+function computeChainUpTo(monthKey) {
+  const keys = Object.keys(data).filter(hasMonthData);
+  if (keys.length === 0) return 0;
+  keys.sort();
+  const before = keys.filter(function (key) { return key < monthKey; });
+  if (before.length === 0) return 0;
+  const earliest = before[0];
+  const sp = earliest.split('-').map(Number);
+  const cp = monthKey.split('-').map(Number);
+  const cursor = new Date(sp[0], sp[1] - 1, 1);
+  const end = new Date(cp[0], cp[1] - 1, 1);
+  let credit = 0;
+  while (cursor < end) {
+    const key = cursor.getFullYear() + '-' + String(cursor.getMonth() + 1).padStart(2, '0');
+    const r = computeRecap(data[key], credit);
+    credit = r.creditARePorter;
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return credit;
+}
+
+function getCreditPrecedent() { return computeChainUpTo(getMonthKey()); }
+
+function getPreviousDeclaration() {
+  const k = getMonthKey();
+  const keys = Object.keys(data).filter(hasMonthData).sort();
+  const before = keys.filter(function (key) { return key < k; });
+  if (before.length === 0) return null;
+  const prevKey = before[before.length - 1];
+  const creditIn = computeChainUpTo(prevKey);
+  const r = computeRecap(data[prevKey], creditIn);
+  return { key: prevKey, tvaDue: r.tvaDue, creditARePorter: r.creditARePorter, remboursement: r.remboursement };
+}
+
+function formatMonthLabel(key) {
+  if (!key) return '';
+  const p = key.split('-').map(Number);
+  const d = new Date(p[0], p[1] - 1, 1);
+  const s = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+// ============================================================
+//  RENDU DÉCLARATION PRÉCÉDENTE
+// ============================================================
+function renderPrevDeclaration() {
+  const el = document.getElementById('prevDecl');
+  const prev = getPreviousDeclaration();
+  if (!prev) {
+    el.className = 'prev-decl';
+    el.innerHTML =
+      '<div><div class="prev-decl-label">Déclaration précédente</div>' +
+      '<div class="prev-decl-value empty">Aucune déclaration enregistrée</div></div>' +
+      '<div class="prev-decl-meta">Renseignez un premier mois pour voir son résultat ici.</div>';
+    return;
+  }
+  const ml = formatMonthLabel(prev.key);
+  if (prev.remboursement > 0) {
+    el.className = 'prev-decl remb';
+    el.innerHTML =
+      '<div><div class="prev-decl-label">Déclaration précédente · ' + ml + '</div>' +
+      '<div class="prev-decl-value remb">Remboursement demandé : ' + fmtEur(prev.remboursement) + '</div></div>' +
+      '<div class="prev-decl-meta">Case 28 · non reporté sur le mois en cours</div>';
+  } else if (prev.tvaDue > 0) {
+    el.className = 'prev-decl due';
+    el.innerHTML =
+      '<div><div class="prev-decl-label">Déclaration précédente · ' + ml + '</div>' +
+      '<div class="prev-decl-value due">TVA à payer : ' + fmtEur(prev.tvaDue) + '</div></div>' +
+      '<div class="prev-decl-meta">Solde du mois précédent</div>';
+  } else if (prev.creditARePorter > 0) {
+    el.className = 'prev-decl credit';
+    el.innerHTML =
+      '<div><div class="prev-decl-label">Déclaration précédente · ' + ml + '</div>' +
+      '<div class="prev-decl-value credit">Crédit de TVA : ' + fmtEur(prev.creditARePorter) + '</div></div>' +
+      '<div class="prev-decl-meta">Reporté en case 22 du mois en cours</div>';
+  } else {
+    el.className = 'prev-decl';
+    el.innerHTML =
+      '<div><div class="prev-decl-label">Déclaration précédente · ' + ml + '</div>' +
+      '<div class="prev-decl-value">Aucun solde (0 €)</div></div>' +
+      '<div class="prev-decl-meta">TVA collectée = TVA déductible</div>';
+  }
+}
+
+// ============================================================
+//  RENDU RÉCAP
+// ============================================================
+function renderRecap(r) {
+  const grid = document.getElementById('recapGrid');
+  const bucket = getBucket();
+
+  const collecteeLines = [];
+  if (r.case08_ventes !== 0) collecteeLines.push(
+    '<div class="recap-line">' +
+      '<div class="left"><span class="case-badge case-08" title="' + CASE_HINTS['08'] + '">08</span>' +
+      '<div><div class="desc">TVA sur ventes 20 %</div>' +
+      '<div class="sub">Base HT : ' + fmtEur(r.caseA1_20) + '</div></div></div>' +
+      '<span class="amount">' + fmtEur(r.case08_ventes) + '</span>' +
+    '</div>'
+  );
+  if (r.case08_intracom !== 0) collecteeLines.push(
+    '<div class="recap-line">' +
+      '<div class="left"><span class="case-badge case-08" title="' + CASE_HINTS['08'] + '">08</span>' +
+      '<div><div class="desc">TVA sur achats intracom (autoliquidée)</div>' +
+      '<div class="sub">Base A3 : ' + fmtEur(r.caseA3) + '</div></div></div>' +
+      '<span class="amount">' + fmtEur(r.case08_intracom) + '</span>' +
+    '</div>'
+  );
+  if (r.case09b !== 0) collecteeLines.push(
+    '<div class="recap-line">' +
+      '<div class="left"><span class="case-badge case-09b" title="' + CASE_HINTS['09B'] + '">09B</span>' +
+      '<div><div class="desc">TVA sur ventes 10 %</div>' +
+      '<div class="sub">Base HT : ' + fmtEur(r.caseA1_10) + '</div></div></div>' +
+      '<span class="amount">' + fmtEur(r.case09b) + '</span>' +
+    '</div>'
+  );
+  if (r.case09 !== 0) collecteeLines.push(
+    '<div class="recap-line">' +
+      '<div class="left"><span class="case-badge case-09" title="' + CASE_HINTS['09'] + '">09</span>' +
+      '<div><div class="desc">TVA sur ventes 5,5 % / 2,1 %</div>' +
+      '<div class="sub">Base HT : ' + fmtEur(r.caseA1_reduit) + '</div></div></div>' +
+      '<span class="amount">' + fmtEur(r.case09) + '</span>' +
+    '</div>'
+  );
+  if (collecteeLines.length === 0) {
+    collecteeLines.push('<div class="recap-line"><div class="left"><div class="desc" style="color:var(--text-muted);font-style:italic;">Aucune TVA collectée ce mois.</div></div><span class="amount">0 €</span></div>');
+  }
+  collecteeLines.push(
+    '<div class="recap-line total">' +
+      '<div class="left"><div class="desc"><strong>Total TVA collectée</strong></div></div>' +
+      '<span class="amount danger">' + fmtEur(r.totalCollectee) + '</span>' +
+    '</div>'
+  );
+
+  let deductLines = '';
+  if (r.case20_intracom !== 0) deductLines +=
+    '<div class="recap-line">' +
+      '<div class="left"><span class="case-badge case-20" title="' + CASE_HINTS['20'] + '">20</span>' +
+      '<div class="desc">TVA sur achats intracom</div></div>' +
+      '<span class="amount">' + fmtEur(r.case20_intracom) + '</span>' +
+    '</div>';
+  if (r.case20_classiques !== 0) deductLines +=
+    '<div class="recap-line">' +
+      '<div class="left"><span class="case-badge case-20" title="' + CASE_HINTS['20'] + '">20</span>' +
+      '<div class="desc">TVA sur achats classiques</div></div>' +
+      '<span class="amount">' + fmtEur(r.case20_classiques) + '</span>' +
+    '</div>';
+  if (!deductLines) {
+    deductLines = '<div class="recap-line"><div class="left"><div class="desc" style="color:var(--text-muted);font-style:italic;">Aucune TVA déductible ce mois.</div></div><span class="amount">0 €</span></div>';
+  }
+  deductLines +=
+    '<div class="recap-line total">' +
+      '<div class="left"><span class="case-badge case-20" title="' + CASE_HINTS['20'] + '">20</span>' +
+      '<div class="desc"><strong>Total TVA déductible du mois</strong></div></div>' +
+      '<span class="amount success">' + fmtEur(r.case20_total) + '</span>' +
+    '</div>';
+
+  if (r.case22 > 0) {
+    deductLines +=
+      '<div class="recap-line">' +
+        '<div class="left"><span class="case-badge case-22" title="' + CASE_HINTS['22'] + '">22</span>' +
+        '<div class="desc">Report crédit période précédente</div></div>' +
+        '<span class="amount">' + fmtEur(r.case22) + '</span>' +
+      '</div>' +
+      '<div class="recap-line total">' +
+        '<div class="left"><span class="case-badge case-22" title="' + CASE_HINTS['23'] + '">23</span>' +
+        '<div class="desc"><strong>Total TVA déductible (20 + 22)</strong></div></div>' +
+        '<span class="amount success">' + fmtEur(r.case23) + '</span>' +
+      '</div>';
+  }
+
+  const soldeCls = r.tvaDue > 0 ? 'due' : r.remboursement > 0 ? 'remb' : r.creditARePorter > 0 ? 'credit' : 'neutral';
+  const soldeLabel = r.tvaDue > 0 ? 'TVA à payer'
+    : r.remboursement > 0 ? 'Remboursement demandé'
+    : r.creditARePorter > 0 ? 'Crédit à reporter'
+    : 'Solde';
+  const soldeVal = r.tvaDue > 0 ? r.tvaDue
+    : r.remboursement > 0 ? r.remboursement
+    : r.creditARePorter > 0 ? r.creditARePorter
+    : 0;
+
+  const soldeBlock =
+    '<div class="solde-block ' + soldeCls + '">' +
+      '<div><div class="label">' + soldeLabel + '</div>' +
+      '<div class="big">' + fmtEur(soldeVal) + '</div></div>' +
+      '<div class="details">' +
+        'Total collectée : ' + fmtEur(r.totalCollectee) + '<br>' +
+        '− Cases 20+22 : ' + fmtEur(r.case23) +
+      '</div>' +
+    '</div>';
+
+  let rembBox = '';
+  if (r.credit > 0) {
+    if (r.credit >= SEUIL_REMBOURSEMENT) {
+      const rep = !bucket.remboursement;
+      rembBox =
+        '<div class="remb-box">' +
+          '<div>' +
+            '<div style="font-weight:600;">Crédit de ' + fmtEur(r.credit) + '</div>' +
+            '<div class="hint">Crédit ≥ 150 € : optez pour le remboursement (case 28) ou le report (case 27).</div>' +
+          '</div>' +
+          '<div class="remb-toggle">' +
+            '<button class="' + (rep ? 'active report' : '') + '" data-remb="0">Reporter</button>' +
+            '<button class="' + (!rep ? 'active refund' : '') + '" data-remb="1">Remboursement</button>' +
+          '</div>' +
+        '</div>';
+    } else {
+      rembBox =
+        '<div class="remb-box">' +
+          '<div>' +
+            '<div style="font-weight:600;">Crédit de ' + fmtEur(r.credit) + '</div>' +
+            '<div class="hint">Crédit < 150 € : report obligatoire en case 27.</div>' +
+          '</div>' +
+        '</div>';
+    }
+  }
+
+  grid.innerHTML =
+    '<div class="recap-sections">' +
+      '<div class="recap-section collectee">' +
+        '<h3>TVA collectée</h3>' + collecteeLines.join('') +
+      '</div>' +
+      '<div class="recap-section deductible">' +
+        '<h3>TVA déductible</h3>' + deductLines +
+      '</div>' +
+    '</div>' + soldeBlock + rembBox +
+    '<div class="solde-note">Montants arrondis à l\'euro le plus proche · Case 20 = cumul TVA déductible (intracom + classiques tous taux).</div>';
+
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-remb]'), function (btn) {
+    btn.addEventListener('click', function () {
+      if (!firebaseLoaded) { toast('⏳ Chargement en cours'); return; }
+      const b = getBucket();
+      b.remboursement = btn.dataset.remb === '1';
+      saveData();
+      refreshAll();
+    });
+  });
+}
+
+// ============================================================
+//  GUIDE MODAL
+// ============================================================
+function renderGuide() {
+  const content = document.getElementById('guideContent');
+  content.innerHTML = GUIDE_CONTENT.map(function (g) {
+    return '<div class="guide-case">' +
+      '<div class="guide-case-title">' +
+        '<span class="case-badge case-' + g.color + '">' + g.case + '</span>' +
+        escapeHtml(g.title) +
+      '</div>' +
+      '<div class="guide-case-desc">' + escapeHtml(g.desc) + '</div>' +
+    '</div>';
+  }).join('');
+}
+function openGuide() {
+  document.getElementById('guideModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeGuide() {
+  document.getElementById('guideModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+document.getElementById('btnGuide').addEventListener('click', openGuide);
+document.getElementById('btnCloseGuide').addEventListener('click', closeGuide);
+document.getElementById('guideModal').addEventListener('click', function (e) {
+  if (e.target.id === 'guideModal') closeGuide();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeGuide();
+});
+
+// ============================================================
+//  PWA INSTALL (désactivé car on utilise Firestore en ligne)
+// ============================================================
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('btnInstall').classList.remove('hidden');
+});
+document.getElementById('btnInstall').addEventListener('click', function () {
+  if (!deferredPrompt) {
+    toast('Sur Safari : Fichier → Ajouter au Dock (ou Partager → Sur l\'écran d\'accueil).');
+    return;
+  }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+});
+window.addEventListener('appinstalled', function () {
+  document.getElementById('btnInstall').classList.add('hidden');
+  toast('Application installée !');
+});
+
+// ============================================================
+//  REFRESH
+// ============================================================
+function refreshAll() {
+  const bucket = getBucket();
+  const creditPrecedent = getCreditPrecedent();
+  const r = computeRecap(bucket, creditPrecedent);
+  renderPrevDeclaration();
+  renderVentes();
+  renderAchats();
+  renderRecap(r);
+  refreshAchatTemplateSelect();
+  updateAchatFormVisibility();
+}
+
+renderGuide();
+updateAchatFormVisibility();
+refreshAll();
+initFirestore();
+</script>
+</body>
+</html>
